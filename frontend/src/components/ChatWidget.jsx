@@ -34,7 +34,7 @@ function greetingMessage() {
   return {
     id: createId(),
     role: 'assistant',
-    content: 'Hi! I’m PCB Bhilai’s assistant. Ask me about our CMA, CA and CS courses, results, or how to connect with our team.',
+    content: 'Hi! I’m the assistant for Dr Santosh Rai Institute (PC). Ask me about our CMA, CA and CS courses, results, or how to connect with our team.',
   }
 }
 
@@ -104,7 +104,7 @@ function ChatWidget() {
   const [sessionId, setSessionId] = useState(initialChat.sessionId)
   const [messages, setMessages] = useState(initialChat.messages)
   const [open, setOpen] = useState(false)
-  const [dismissedGreeting, setDismissedGreeting] = useState(false)
+  const [dismissedGreeting, setDismissedGreeting] = useState(() => window.scrollY > 0)
   const [messageText, setMessageText] = useState('')
   const [loading, setLoading] = useState(false)
   const [quickFormOpen, setQuickFormOpen] = useState(false)
@@ -114,7 +114,6 @@ function ChatWidget() {
   const inputRef = useRef(null)
   const toggleRef = useRef(null)
   const messageListRef = useRef(null)
-  const endRef = useRef(null)
   const abortRef = useRef(null)
   const stopRef = useRef(false)
   useEffect(() => {
@@ -137,7 +136,8 @@ function ChatWidget() {
     if (!open) return
     inputRef.current?.focus()
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    endRef.current?.scrollIntoView({ behavior, block: 'end' })
+    const messageList = messageListRef.current
+    messageList?.scrollTo({ top: messageList.scrollHeight, behavior })
   }, [open])
 
   useEffect(() => {
@@ -150,8 +150,22 @@ function ChatWidget() {
   }, [open])
 
   useEffect(() => {
+    const dismissGreetingOnScroll = () => {
+      if (window.scrollY <= 0) return
+      setDismissedGreeting(true)
+      window.removeEventListener('scroll', dismissGreetingOnScroll)
+    }
+
+    if (window.scrollY > 0) return undefined
+
+    window.addEventListener('scroll', dismissGreetingOnScroll, { passive: true })
+    return () => window.removeEventListener('scroll', dismissGreetingOnScroll)
+  }, [])
+
+  useEffect(() => {
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    endRef.current?.scrollIntoView({ behavior, block: 'end' })
+    const messageList = messageListRef.current
+    messageList?.scrollTo({ top: messageList.scrollHeight, behavior })
   }, [messages, loading])
 
   useEffect(() => () => abortRef.current?.abort(), [])
@@ -349,7 +363,7 @@ function ChatWidget() {
       setFormError('Please agree to a callback before sending your details.')
       return
     }
-    const details = `I agree to be called by the PCB team. My name is ${form.name.trim()}, my phone is ${form.phone.trim()}, and I am interested in ${form.course}. Please arrange a callback.`
+    const details = `I agree to be called by the PC team. My name is ${form.name.trim()}, my phone is ${form.phone.trim()}, and I am interested in ${form.course}. Please arrange a callback.`
     setForm({ name: '', phone: '', course: '', consent: false })
     sendMessage(details)
   }
@@ -368,7 +382,7 @@ function ChatWidget() {
         <div className="pcb-chat-greeting">
           <button type="button" className="pcb-chat-greeting-close" onClick={() => setDismissedGreeting(true)} aria-label="Dismiss chat greeting">×</button>
           <strong>Questions about your next step?</strong>
-          <span>Ask PCB Bhilai here.</span>
+          <span>Ask the institute here.</span>
         </div>
       )}
       {!open && <button
@@ -376,7 +390,7 @@ function ChatWidget() {
         type="button"
         ref={toggleRef}
         onClick={() => { setOpen(true); setDismissedGreeting(true) }}
-        aria-label="Open PCB Bhilai chat assistant"
+        aria-label="Open Dr Santosh Rai Institute chat assistant"
         aria-expanded={open}
         aria-controls="pcb-chat-panel"
       >
@@ -389,14 +403,14 @@ function ChatWidget() {
         id="pcb-chat-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Chat with Professional Career and Computers"
+        aria-label="Chat with Dr Santosh Rai Institute (PC)"
         ref={panelRef}
         onKeyDown={onPanelKeyDown}
       >
         <header className="pcb-chat-header">
           <div className="pcb-chat-brand-icon"><ChatIcon /></div>
           <div className="pcb-chat-header-copy">
-            <strong>PCB Bhilai</strong>
+            <strong>Dr Santosh Rai Institute (PC)</strong>
             <span><i aria-hidden="true" /> Here to help</span>
           </div>
           <button type="button" className="pcb-chat-header-action" onClick={startNewChat} aria-label="Start a new chat">New chat</button>
@@ -412,7 +426,7 @@ function ChatWidget() {
             <div className="pcb-chat-message-content">
               {message.content && <p>{message.content}</p>}
               {message.streaming && <span className="pcb-chat-typing" aria-label="Assistant is replying"><i /><i /><i /></span>}
-              {message.inquirySaved && <span className="pcb-chat-saved" role="status">Callback request sent to the PCB team.</span>}
+              {message.inquirySaved && <span className="pcb-chat-saved" role="status">Callback request sent to the PC team.</span>}
               {message.error && <button type="button" className="pcb-chat-retry" onClick={() => retryMessage(message.id)}>Retry response</button>}
             </div>
           </article>)}
@@ -438,12 +452,11 @@ function ChatWidget() {
             </select>
             <label className="pcb-chat-consent">
               <input type="checkbox" checked={form.consent} onChange={(event) => setForm({ ...form, consent: event.target.checked })} />
-              <span>I agree that the PCB team may call me about this enquiry.</span>
+              <span>I agree that the PC team may call me about this enquiry.</span>
             </label>
             {formError && <span className="pcb-chat-form-error" role="alert">{formError}</span>}
             <button type="submit" className="pcb-chat-enquiry-submit">Request callback</button>
           </form>}
-          <div ref={endRef} />
         </div>
 
         <div className="pcb-chat-contact-links">

@@ -1,6 +1,6 @@
-# PCB Bhilai chatbot API
+# Dr Santosh Rai Institute (PC) chatbot API
 
-This Flask service provides the PCB assistant, streams chat replies using Server-Sent Events, and stores callback enquiries in SQLite. Provider-specific imports are isolated to `llm_factory.py`; select a provider through environment variables and restart the service.
+This Flask service provides the institute assistant, streams chat replies using Server-Sent Events, and stores callback enquiries in SQLite. Provider-specific imports are isolated to `llm_factory.py`; select a provider through environment variables and restart the service.
 
 ## Local setup
 

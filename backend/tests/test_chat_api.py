@@ -133,7 +133,7 @@ class ChatApiTests(unittest.TestCase):
         self.assertTrue(sessions.has_consent(session_id))
 
         other_session = "0fdf9237-9951-46cf-a643-1d376601f800"
-        sessions.begin_turn(other_session, "I agree to be called by the PCB team.")
+        sessions.begin_turn(other_session, "I agree to be called by the PC team.")
         self.assertTrue(sessions.has_consent(session_id))
         self.assertTrue(sessions.has_consent(other_session))
 

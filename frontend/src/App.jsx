@@ -9,8 +9,9 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom'
-import OrbitGallery from './components/OrbitGallery.jsx'
+import TopperGallery from './components/TopperGallery.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
+import { scrollToSection, scrollToTop } from './scrollManager.js'
 import './App.css'
 
 gsap.registerPlugin(useGSAP)
@@ -34,6 +35,10 @@ const courses = {
   ],
 }
 
+const unsplashImage = (id, width, height, crop = 'center') => (
+  `https://images.unsplash.com/${id}?auto=format&fit=crop&crop=${crop}&w=${width}&h=${height}&q=80`
+)
+
 const archive = [
   ...['Dec 2017', 'Jun 2017', 'Dec 2016', 'Jun 2016', 'Dec 2015', 'Jun 2015'].flatMap((session) => [
     { course: 'CMA', level: 'Final', session },
@@ -51,29 +56,29 @@ const archive = [
 })
 
 const topperHighlights = [
-  { course: 'CMA', level: 'Foundation', session: 'Dec 2023', name: 'Student name placeholder', rank: 'AIR 12*', result: 'AIR 12*', note: 'Rank placeholder', image: '', accentColor: '#a93220', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
-  { course: 'CMA', level: 'Inter', session: 'Dec 2017', name: 'Student name placeholder', rank: 'All India Rank*', result: 'All India Rank*', note: 'Rank placeholder', image: '', accentColor: '#c2410c', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
-  { course: 'CA', level: 'IPCC', session: 'Nov 2017', name: 'Student name placeholder', rank: 'Top scorer*', result: 'Top scorer*', note: 'Marks placeholder', image: '', accentColor: '#8f2823', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
+  { course: 'CMA', level: 'Foundation', session: 'Dec 2023', name: 'Student name placeholder', rank: 'AIR 12*', result: 'AIR 12*', note: 'Rank placeholder', image: unsplashImage('photo-1494790108377-be9c29b29330', 700, 930, 'faces'), imageAlt: 'Illustrative stock portrait, not the named demo achiever', imageLabel: 'Illustrative stock photo', accentColor: '#a93220', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
+  { course: 'CMA', level: 'Inter', session: 'Dec 2017', name: 'Student name placeholder', rank: 'All India Rank*', result: 'All India Rank*', note: 'Rank placeholder', image: unsplashImage('photo-1500648767791-00dcc994a43e', 700, 930, 'faces'), imageAlt: 'Illustrative stock portrait, not the named demo achiever', imageLabel: 'Illustrative stock photo', accentColor: '#c2410c', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
+  { course: 'CA', level: 'IPCC', session: 'Nov 2017', name: 'Student name placeholder', rank: 'Top scorer*', result: 'Top scorer*', note: 'Marks placeholder', image: unsplashImage('photo-1580489944761-15a19d654956', 700, 930, 'faces'), imageAlt: 'Illustrative stock portrait, not the named demo achiever', imageLabel: 'Illustrative stock photo', accentColor: '#8f2823', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
 ]
 
 const faculty = [
-  { name: 'Faculty name placeholder', subject: 'CMA · Cost Accounting', bio: 'A patient, concept-first approach to help students build confidence in every chapter.' },
-  { name: 'Faculty name placeholder', subject: 'CA · Accounts & Taxation', bio: 'Turns complex topics into clear steps, supported by practice and timely feedback.' },
-  { name: 'Faculty name placeholder', subject: 'CS · Company Law', bio: 'Brings practical context to the classroom and keeps exam preparation on track.' },
+  { name: 'Faculty name placeholder', subject: 'CMA · Cost Accounting', bio: 'A patient, concept-first approach to help students build confidence in every chapter.', image: unsplashImage('photo-1544005313-94ddf0286df2', 700, 930, 'faces') },
+  { name: 'Faculty name placeholder', subject: 'CA · Accounts & Taxation', bio: 'Turns complex topics into clear steps, supported by practice and timely feedback.', image: unsplashImage('photo-1506794778202-cad84cf45f1d', 700, 930, 'faces') },
+  { name: 'Faculty name placeholder', subject: 'CS · Company Law', bio: 'Brings practical context to the classroom and keeps exam preparation on track.', image: unsplashImage('photo-1580489944761-15a19d654956', 700, 930, 'faces') },
 ]
 
 const testimonials = [
-  { quote: 'The regular tests and doubt sessions helped me stay consistent. The teachers made even difficult topics feel manageable.', name: 'Student name placeholder', detail: 'CMA student · testimonial placeholder' },
-  { quote: 'We always knew what our child was studying and where more support was needed. That guidance made a real difference.', name: 'Parent name placeholder', detail: 'Parent · testimonial placeholder' },
-  { quote: 'The classroom environment kept me motivated. I could ask questions freely and get help whenever I needed it.', name: 'Student name placeholder', detail: 'CA student · testimonial placeholder' },
+  { quote: 'The regular tests and doubt sessions helped me stay consistent. The teachers made even difficult topics feel manageable.', name: 'Student name placeholder', detail: 'CMA student · testimonial placeholder', image: unsplashImage('photo-1494790108377-be9c29b29330', 160, 160, 'faces') },
+  { quote: 'We always knew what our child was studying and where more support was needed. That guidance made a real difference.', name: 'Parent name placeholder', detail: 'Parent · testimonial placeholder', image: unsplashImage('photo-1500648767791-00dcc994a43e', 160, 160, 'faces') },
+  { quote: 'The classroom environment kept me motivated. I could ask questions freely and get help whenever I needed it.', name: 'Student name placeholder', detail: 'CA student · testimonial placeholder', image: unsplashImage('photo-1580489944761-15a19d654956', 160, 160, 'faces') },
 ]
 
 const galleryItems = [
-  { title: 'Classroom moments', tone: 'gallery-caramel', shape: 'class' },
-  { title: 'Celebrating achievements', tone: 'gallery-gold', shape: 'award' },
-  { title: 'Learning together', tone: 'gallery-sand', shape: 'group' },
-  { title: 'A day at PCB', tone: 'gallery-peach', shape: 'life' },
-  { title: 'Our achievers', tone: 'gallery-rose', shape: 'topper' },
+  { title: 'Classroom moments', tone: 'gallery-caramel', shape: 'class', image: unsplashImage('photo-1509062522246-3755977927d7', 1000, 1300) },
+  { title: 'Celebrating achievements', tone: 'gallery-gold', shape: 'award', image: unsplashImage('photo-1523580494863-6f3031224c94', 1000, 700) },
+  { title: 'Learning together', tone: 'gallery-sand', shape: 'group', image: unsplashImage('photo-1522202176988-66273c2fd55f', 1000, 700) },
+  { title: 'A day at the institute', tone: 'gallery-peach', shape: 'life', image: unsplashImage('photo-1523240795612-9a054b0db644', 1000, 700) },
+  { title: 'Our achievers', tone: 'gallery-rose', shape: 'topper', image: unsplashImage('photo-1517486808906-6ca8b3f04846', 1000, 700) },
 ]
 
 function ArrowIcon({ diagonal = false }) {
@@ -102,15 +107,16 @@ function Icon({ name }) {
   return <svg className="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] || paths.star}</svg>
 }
 
-function ScrollToTop() {
+function ScrollToTop({ paused }) {
   const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (hash) {
-      requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }))
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' })
-    }
-  }, [pathname, hash])
+    if (paused) return undefined
+    const frame = window.requestAnimationFrame(() => {
+      if (hash) scrollToSection(hash.slice(1))
+      else scrollToTop()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [pathname, hash, paused])
   return null
 }
 
@@ -151,14 +157,11 @@ function Header() {
   const goTo = (id) => (event) => {
     event.preventDefault()
     setMenuOpen(false)
-    const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    if (location.pathname !== '/') {
-      navigate(`/#${id}`)
-      window.setTimeout(scroll, 100)
-    } else {
-      window.history.replaceState(null, '', `/#${id}`)
-      scroll()
+    if (location.pathname === '/' && location.hash === `#${id}`) {
+      scrollToSection(id)
+      return
     }
+    navigate(`/#${id}`, { replace: location.pathname === '/' })
   }
 
   const links = [
@@ -172,11 +175,11 @@ function Header() {
   ]
 
   return (
-    <header className={`site-header ${scrolled || menuOpen ? 'is-scrolled' : ''}`}>
+    <header className={`site-header ${scrolled || menuOpen ? 'is-scrolled' : ''} ${menuOpen ? 'is-menu-open' : ''}`}>
       <div className="nav-wrap">
-        <Link className="brand" to="/" aria-label="Professional Career and Computers home" onClick={() => setMenuOpen(false)}>
-          <span className="brand-mark">PC<span>B</span></span>
-          <span className="brand-copy"><strong>Professional Career</strong><small>&amp; Computers · Bhilai</small></span>
+        <Link className="brand" to="/" aria-label="Dr Santosh Rai Institute (PC) home" onClick={() => setMenuOpen(false)}>
+          <img className="brand-mark" src="/pc-brand-mark.png" alt="" width="56" height="28" />
+          <span className="brand-copy"><strong>Dr Santosh Rai</strong><small>Institute · PC Bhilai</small></span>
         </Link>
         <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
           <Icon name={menuOpen ? 'close' : 'menu'} />
@@ -221,10 +224,10 @@ function Hero({ introReady }) {
             <span>Join <strong>1,000+ students</strong><small>Student count placeholder</small></span>
           </div>
         </div>
-        <div className="hero-visual" aria-label="Placeholder for a PCB student or faculty photograph">
+        <div className="hero-visual">
           <div className="hero-photo">
-            <span className="photo-tag"><span className="photo-tag-dot" /> Photo placeholder</span>
-            <div className="photo-monogram">PC<span>B</span></div>
+            <img src={unsplashImage('photo-1509062522246-3755977927d7', 1000, 1200)} alt="Illustrative classroom photo, not a class at Dr Santosh Rai Institute" width="1000" height="1200" fetchPriority="high" decoding="async" />
+            <span className="photo-tag"><span className="photo-tag-dot" /> Illustrative classroom photo</span>
             <div className="photo-caption"><small>YOUR NEXT CHAPTER</small><strong>Starts here.</strong></div>
             <div className="photo-sun" />
           </div>
@@ -346,14 +349,14 @@ function ResultsContent({ full = false }) {
         </div>
         <ResultFilters {...{ course, setCourse, level, setLevel, year, setYear }} />
         <div className="topper-section-label"><span className="eyebrow">OUR TOPPERS</span><p>Meet the students behind the milestones.</p></div>
-        <OrbitGallery items={filteredToppers} />
+        <TopperGallery items={filteredToppers} />
         <div className="archive-heading"><div><span className="eyebrow">PAST EXAM SESSIONS</span><h3>Results archive</h3></div><span>{filteredArchive.length} {filteredArchive.length === 1 ? 'session' : 'sessions'}</span></div>
         <div className="archive-list">
           {filteredArchive.length ? filteredArchive.map((item) => {
             const key = `${item.course}-${item.level}-${item.session}`
             return <button type="button" key={key} className={`archive-row ${selectedArchive === key ? 'archive-selected' : ''}`} onClick={() => setSelectedArchive(selectedArchive === key ? '' : key)} aria-expanded={selectedArchive === key}>
               <span className={`course-mark course-${item.course.toLowerCase()}`}>{item.course}</span><strong>{item.course} {item.level} <span>· {item.session}</span></strong><span className="archive-arrow"><ArrowIcon diagonal /></span>
-              {selectedArchive === key && <span className="archive-disclosure">Official score details for this session are a content placeholder. Please confirm availability with PCB before publishing.</span>}
+              {selectedArchive === key && <span className="archive-disclosure">Official score details for this session are a content placeholder. Please confirm availability with the institute before publishing.</span>}
             </button>
           }) : <div className="empty-state">No archive sessions match these filters. Try broadening your search.</div>}
         </div>
@@ -368,7 +371,7 @@ function FacultySection() {
     <div className="container">
       <SectionHeading eyebrow="People who move you forward" title="Meet the people" highlight="in your corner." text="Experienced mentors make a big difference. Meet the faculty behind your progress." />
       <div className="faculty-grid">{faculty.map((person, index) => <article className={`faculty-card ${expanded === index ? 'faculty-expanded' : ''}`} key={`${person.subject}-${index}`} onMouseEnter={() => setExpanded(index)} onMouseLeave={() => setExpanded(null)}>
-        <button className="faculty-photo" type="button" aria-label={`More about ${person.subject} faculty`} aria-expanded={expanded === index} onClick={() => setExpanded(expanded === index ? null : index)}><span>FACULTY PHOTO<br />PLACEHOLDER</span><span className="faculty-photo-index">0{index + 1}</span></button>
+        <button className="faculty-photo" type="button" aria-label={`More about ${person.subject} faculty; illustrative stock photo`} aria-expanded={expanded === index} onClick={() => setExpanded(expanded === index ? null : index)}><img src={person.image} alt="" width="700" height="930" loading="lazy" decoding="async" /><span className="faculty-photo-note">Illustrative stock photo</span><span className="faculty-photo-index">0{index + 1}</span></button>
         <div className="faculty-copy"><span>{person.subject}</span><h3>{person.name}</h3><p className="faculty-bio">{person.bio}</p></div>
       </article>)}</div>
     </div>
@@ -385,7 +388,7 @@ function Benefits() {
     { icon: 'star', title: 'Personal mentoring', text: 'Get encouragement and guidance through every stage of your course.' },
   ]
   return <section className="benefits-section" id="benefits" data-bg="dark">
-    <div className="container benefits-layout"><div><SectionHeading eyebrow="The PCB difference" title="More than a class." highlight="A community." text="You bring the ambition. We bring the structure, support and people to help you keep going." /><a className="button button-primary" href="#contact">Find your next step <ArrowIcon /></a></div>
+    <div className="container benefits-layout"><div><SectionHeading eyebrow="The PC difference" title="More than a class." highlight="A community." text="You bring the ambition. We bring the structure, support and people to help you keep going." /><a className="button button-primary" href="#contact">Find your next step <ArrowIcon /></a></div>
       <div className="benefit-grid">{items.map((item, index) => <article className="benefit-card" key={item.title}><span className="benefit-icon"><Icon name={item.icon} /></span><span className="benefit-number">0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </div>
   </section>
@@ -397,11 +400,11 @@ function Testimonials() {
   const change = (next) => setIndex((next + testimonials.length) % testimonials.length)
   return <section className="section testimonial-section" id="testimonials" data-bg="light">
     <div className="container testimonial-layout">
-      <div><SectionHeading eyebrow="Voices from our community" title="The journey is yours." highlight="You’re not alone." text="Every student’s path is different. Here are a few words from our PCB community." />
+      <div><SectionHeading eyebrow="Voices from our community" title="The journey is yours." highlight="You’re not alone." text="Every student’s path is different. Here are a few words from our learning community." />
         <div className="carousel-controls"><button type="button" aria-label="Previous testimonial" onClick={() => change(index - 1)}><ArrowIcon /></button><div className="carousel-dots">{testimonials.map((item, dot) => <button key={item.name + dot} type="button" aria-label={`Show testimonial ${dot + 1}`} aria-current={index === dot} onClick={() => setIndex(dot)} />)}</div><button type="button" aria-label="Next testimonial" onClick={() => change(index + 1)}><ArrowIcon /></button></div>
       </div>
       <div className="testimonial-card" role="group" aria-roledescription="slide" aria-label={`Testimonial ${index + 1} of ${testimonials.length}`} tabIndex="0" onKeyDown={(event) => { if (event.key === 'ArrowRight') change(index + 1); if (event.key === 'ArrowLeft') change(index - 1) }} onTouchStart={(event) => { startX.current = event.touches[0].clientX }} onTouchEnd={(event) => { if (startX.current !== null && Math.abs(event.changedTouches[0].clientX - startX.current) > 40) change(index + (event.changedTouches[0].clientX < startX.current ? 1 : -1)); startX.current = null }}>
-        <span className="quote-mark">“</span><p className="quote-text">{testimonials[index].quote}</p><div className="quote-person"><span className="quote-avatar">PC</span><span><strong>{testimonials[index].name}</strong><small>{testimonials[index].detail}</small></span><span className="quote-stars" aria-label="5 out of 5 stars">★★★★★</span></div><span className="quote-index">0{index + 1}<i> / 0{testimonials.length}</i></span>
+        <span className="quote-mark">“</span><p className="quote-text">{testimonials[index].quote}</p><div className="quote-person"><span className="quote-avatar"><img src={testimonials[index].image} alt="" width="160" height="160" loading="lazy" decoding="async" /></span><span><strong>{testimonials[index].name}</strong><small>{testimonials[index].detail} · illustrative stock photo</small></span><span className="quote-stars" aria-label="5 out of 5 stars">★★★★★</span></div><span className="quote-index">0{index + 1}<i> / 0{testimonials.length}</i></span>
       </div>
     </div>
   </section>
@@ -441,17 +444,17 @@ function Gallery() {
   return <>
     <section className="section gallery-section" id="life" data-bg="quiet">
       <div className="container">
-        <SectionHeading eyebrow="Life at Professional Career & Computers" title="Big goals. Good people." highlight="Real moments." text="A glimpse of the learning, friendships and milestones that make up life at PCB." />
-        <div className="gallery-grid">{galleryItems.map((item, index) => <button type="button" className={`gallery-tile ${item.tone} gallery-shape-${item.shape}`} key={item.title} onClick={(event) => { triggerRef.current = event.currentTarget; setLightbox(index) }} aria-label={`View ${item.title}`}>
-          <span className="gallery-graphic"><span className="gallery-sun" /><span className="gallery-person gallery-person-one" /><span className="gallery-person gallery-person-two" /><span className="gallery-spark">✳</span></span><span className="gallery-label">{item.title}<ArrowIcon diagonal /></span>
+        <SectionHeading eyebrow="Life at Dr Santosh Rai Institute" title="Big goals. Good people." highlight="Real moments." text="A glimpse of the learning, friendships and milestones at the institute." />
+        <div className="gallery-grid">{galleryItems.map((item, index) => <button type="button" className={`gallery-tile ${item.tone} gallery-shape-${item.shape}`} key={item.title} onClick={(event) => { triggerRef.current = event.currentTarget; setLightbox(index) }} aria-label={`View ${item.title}; illustrative stock photo`}>
+          <img className="gallery-image" src={item.image} alt="" width="1000" height="700" loading="lazy" decoding="async" /><span className="gallery-label">{item.title}<ArrowIcon diagonal /></span>
         </button>)}</div>
-        <p className="gallery-caption">Photo placeholders — replace with real PCB classroom, event and student photos.</p>
+        <p className="gallery-caption">Representative Unsplash photos for this demo; replace them with real institute images before publishing.</p>
       </div>
     </section>
     {lightbox !== null && <div className="lightbox" role="dialog" aria-modal="true" aria-label={galleryItems[lightbox].title} onMouseDown={(event) => { if (event.target === event.currentTarget) closeLightbox() }}>
       <button className="lightbox-close" type="button" ref={closeRef} onClick={closeLightbox} aria-label="Close gallery"><Icon name="close" /></button>
       <button className="lightbox-nav lightbox-prev" type="button" onClick={() => setLightbox((lightbox - 1 + galleryItems.length) % galleryItems.length)} aria-label="Previous photo"><ArrowIcon /></button>
-      <div className={`lightbox-art ${galleryItems[lightbox].tone}`}><span>PHOTO PLACEHOLDER</span><span>{galleryItems[lightbox].title}</span></div>
+      <div className={`lightbox-art ${galleryItems[lightbox].tone}`}><img src={galleryItems[lightbox].image} alt="" width="1000" height="700" decoding="async" /><span>Illustrative stock photo</span><span>{galleryItems[lightbox].title}</span></div>
       <button className="lightbox-nav lightbox-next" type="button" onClick={() => setLightbox((lightbox + 1) % galleryItems.length)} aria-label="Next photo"><ArrowIcon /></button>
     </div>}
   </>
@@ -482,13 +485,13 @@ function Contact() {
     if (Object.keys(next).length === 0) setSubmitted(true)
   }
   return <section className="contact-section" id="contact" data-bg="quiet"><div className="container contact-layout">
-    <div className="contact-copy"><span className="eyebrow">Your next step starts here</span><h2>Let’s talk about<br />your <span>future.</span></h2><p>Have questions about a course or batch? Leave us a message and the PCB team will be in touch.</p>
+    <div className="contact-copy"><span className="eyebrow">Your next step starts here</span><h2>Let’s talk about<br />your <span>future.</span></h2><p>Have questions about a course or batch? Leave us a message and the PC team will be in touch.</p>
       <div className="contact-details"><a href="tel:+910000000000"><span><Icon name="phone" /></span><div><small>CALL US</small><strong>+91 00000 00000</strong><em>Phone placeholder</em></div></a><a href="mailto:hello@pcbhilai.com"><span><Icon name="mail" /></span><div><small>EMAIL US</small><strong>hello@pcbhilai.com</strong><em>Email placeholder</em></div></a><div><span><Icon name="pin" /></span><div><small>VISIT US</small><strong>Bhilai, Chhattisgarh</strong><em>Full address placeholder</em></div></div></div>
-      <div className="map-placeholder"><span className="map-grid" /><span className="map-pin"><Icon name="pin" /></span><span className="map-label">PCB Bhilai · Map placeholder</span></div>
+      <div className="map-placeholder"><span className="map-grid" /><span className="map-pin"><Icon name="pin" /></span><span className="map-label">Dr Santosh Rai Institute · Map placeholder</span></div>
     </div>
     <form className="contact-form" onSubmit={submit} noValidate data-bg="quiet">
       <span className="eyebrow">ENQUIRE WITH US</span><h3>Book your free demo.</h3><p>Share a few details and we’ll help you find the right next step.</p>
-      {submitted && <div className="form-success" role="status">Thanks, {values.name.trim()}! Your enquiry is ready. Connect with PCB to confirm your demo booking.</div>}
+      {submitted && <div className="form-success" role="status">Thanks, {values.name.trim()}! Your enquiry is ready. Connect with the PC team to confirm your demo booking.</div>}
       <label htmlFor="contact-name">Your name</label><input id="contact-name" name="name" value={values.name} onChange={update} placeholder="e.g. Ananya Sharma" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />{errors.name && <span className="field-error" id="name-error">{errors.name}</span>}
       <label htmlFor="contact-phone">Phone number</label><input id="contact-phone" name="phone" type="tel" inputMode="numeric" value={values.phone} onChange={update} placeholder="10-digit mobile number" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} />{errors.phone && <span className="field-error" id="phone-error">{errors.phone}</span>}
       <label htmlFor="contact-course">Course interested in</label><select id="contact-course" name="course" value={values.course} onChange={update} aria-invalid={Boolean(errors.course)} aria-describedby={errors.course ? 'course-error' : undefined}><option value="">Select a course</option><option>CMA</option><option>CA</option><option>CS</option><option>Not sure yet</option></select>{errors.course && <span className="field-error" id="course-error">{errors.course}</span>}
@@ -501,11 +504,11 @@ function Contact() {
 function Footer() {
   const [year] = useState(() => new Date().getFullYear())
   return <footer className="site-footer"><div className="container footer-main">
-    <div className="footer-brand"><Link className="brand" to="/"><span className="brand-mark">PC<span>B</span></span><span className="brand-copy"><strong>Professional Career</strong><small>&amp; Computers · Bhilai</small></span></Link><p>Supporting ambitious learners on their CA, CMA and CS journey.</p><div className="social-links"><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noreferrer">ig</a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noreferrer">f</a><a href="https://www.youtube.com/" aria-label="YouTube" target="_blank" rel="noreferrer">yt</a></div></div>
+    <div className="footer-brand"><Link className="brand" to="/"><img className="brand-mark" src="/pc-brand-mark.png" alt="" width="56" height="28" /><span className="brand-copy"><strong>Dr Santosh Rai</strong><small>Institute · PC Bhilai</small></span></Link><p>Supporting ambitious learners on their CA, CMA and CS journey.</p><div className="social-links"><a href="https://www.instagram.com/" aria-label="Instagram" target="_blank" rel="noreferrer">ig</a><a href="https://www.facebook.com/" aria-label="Facebook" target="_blank" rel="noreferrer">f</a><a href="https://www.youtube.com/" aria-label="YouTube" target="_blank" rel="noreferrer">yt</a></div></div>
     <div className="footer-links"><h3>Explore</h3><a href="/#courses">Courses</a><Link to="/results">Results</Link><a href="/#faculty">Faculty</a><a href="/#life">Life@PC</a></div>
     <div className="footer-links"><h3>Courses</h3><a href="/#courses">CMA Foundation</a><a href="/#courses">CA Inter</a><a href="/#courses">CS Executive</a><a href="/#contact">Book a demo</a></div>
     <div className="footer-contact"><h3>Find your way</h3><span>Bhilai, Chhattisgarh, India</span><a href="tel:+910000000000">+91 00000 00000</a><small>Contact details are placeholders</small><a className="footer-whatsapp" href="https://wa.me/910000000000" target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowIcon diagonal /></a></div>
-  </div><div className="container footer-bottom"><span>© {year} Professional Career &amp; Computers. All rights reserved.</span><span>Made for learners, in Bhilai.</span></div></footer>
+  </div><div className="container footer-bottom"><span>© {year} Dr Santosh Rai Institute (PC). All rights reserved.</span><span>Made for learners, in Bhilai.</span></div></footer>
 }
 
 function StickyMobileActions() {
@@ -575,7 +578,7 @@ function IntroOverlay({ onComplete }) {
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Professional Career and Computers welcome"
+      aria-label="Dr Santosh Rai Institute (PC) welcome"
       onClick={finish}
     >
       <button className="intro-skip" type="button" ref={skipButtonRef} onClick={finish}>Skip intro <span aria-hidden="true">↗</span></button>
@@ -597,14 +600,14 @@ function IntroOverlay({ onComplete }) {
             ))}
             <div className="book-front-cover" ref={coverRef}>
               <div className="cover-face cover-face-front">
-                <span className="cover-mark">PC<span>B</span></span>
-                <span className="cover-title">Professional<br />Career &amp; Computers</span>
+                <span className="cover-mark">P<span>C</span></span>
+                <span className="cover-title">Dr Santosh Rai<br />Institute (PC)</span>
                 <span className="cover-location">B H I L A I</span>
                 <span className="cover-light" />
               </div>
               <div className="cover-face cover-face-back"><span>LEARN · GROW · ACHIEVE</span></div>
             </div>
-            <div className="book-spine"><span>PCB · BHILAI</span></div>
+            <div className="book-spine"><span>PC · BHILAI</span></div>
           </div>
         </div>
       </div>
@@ -618,13 +621,15 @@ function HomePage({ introReady }) {
 }
 
 function ResultsPage() {
-  return <main className="results-page">  <div className="results-page-hero" data-bg="dark"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PCB results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-primary" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
+  return <main className="results-page">  <div className="results-page-hero" data-bg="dark"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PC results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-primary" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
 }
 
 function AppFrame() {
   const location = useLocation()
   const [introDismissed, setIntroDismissed] = useState(false)
-  const introVisible = location.pathname === '/' &&
+  const shouldPlayIntro = location.pathname === '/' &&
+    (!location.hash || location.hash === '#home')
+  const introVisible = shouldPlayIntro &&
     !introDismissed &&
     sessionStorage.getItem('pcb-intro-played') !== 'true'
 
@@ -637,7 +642,7 @@ function AppFrame() {
   return <>
     {!introVisible && <Suspense fallback={null}><BackgroundScene /></Suspense>}
     <div className="site-content" inert={introVisible} aria-hidden={introVisible}>
-      <ScrollToTop />
+      <ScrollToTop paused={introVisible} />
       <Header />
       <Routes>
         <Route path="/" element={<HomePage introReady={!introVisible} />} />

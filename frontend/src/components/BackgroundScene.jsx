@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { BACKGROUND_CONFIG } from './backgroundConfig.js'
+import { registerScroller } from '../scrollManager.js'
 import './BackgroundScene.css'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -203,6 +204,7 @@ function BackgroundScene({ active = true }) {
         delete scene.dataset.motion
         gsap.set(scene, atmosphereState('dark'))
         const lenis = new Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.1 })
+        const unregisterScroller = registerScroller(lenis)
         const updateLenis = () => ScrollTrigger.update()
         const rafLenis = (time) => lenis.raf(time * 1000)
         lenis.on('scroll', updateLenis)
@@ -345,6 +347,7 @@ function BackgroundScene({ active = true }) {
           document.removeEventListener('load', requestRefresh, true)
           gsap.ticker.remove(rafLenis)
           lenis.off('scroll', updateLenis)
+          unregisterScroller()
           lenis.destroy()
         }
       },
