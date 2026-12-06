@@ -72,7 +72,7 @@ function readTranscript(sessionId) {
 }
 
 function safeApiBase() {
-  return (import.meta.env.VITE_API_URL || 'https://backend-seven-weld-2nli4crhaa.vercel.app/').replace(/\/+$/, '')
+  return (import.meta.env.VITE_API_URL || 'https://pc-redesign-fl2n.vercel.app').replace(/\/+$/, '')
 }
 
 function ChatIcon({ close = false }) {
