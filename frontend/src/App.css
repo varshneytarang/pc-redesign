@@ -1,5 +1,7 @@
 #root {
+  position: relative;
   min-height: 100vh;
+  isolation: isolate;
   overflow: clip;
 }
 
@@ -542,7 +544,7 @@
   background:
     radial-gradient(ellipse at 79% 59%, rgba(132, 82, 52, 0.58), transparent 33%),
     radial-gradient(ellipse at 3% 95%, rgba(123, 77, 49, 0.23), transparent 40%),
-    var(--navy);
+    color-mix(in srgb, var(--navy) 96%, transparent);
 }
 
 .hero-section::before {
@@ -968,6 +970,11 @@
   padding: 102px 0;
 }
 
+.site-content {
+  position: relative;
+  z-index: 1;
+}
+
 .section-heading {
   max-width: 630px;
   margin-bottom: 36px;
@@ -1007,6 +1014,7 @@
 
 .courses-section {
   background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 91%, transparent);
 }
 
 .course-switcher {
@@ -1174,6 +1182,7 @@
 
 .results-section {
   background: var(--white);
+  background: color-mix(in srgb, var(--white) 94%, transparent);
 }
 
 .results-heading-row {
@@ -1328,6 +1337,7 @@
 
 .faculty-section {
   background: #fff4e8;
+  background: color-mix(in srgb, #fff4e8 91%, transparent);
 }
 
 .faculty-grid {
@@ -1454,6 +1464,7 @@
   padding: 100px 0;
   color: var(--white);
   background: var(--navy);
+  background: color-mix(in srgb, var(--navy) 96%, transparent);
 }
 
 .benefits-layout {
@@ -1537,6 +1548,7 @@
 
 .testimonial-section {
   background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 91%, transparent);
 }
 
 .testimonial-layout {
@@ -1684,6 +1696,7 @@
 
 .gallery-section {
   background: var(--white);
+  background: color-mix(in srgb, var(--white) 93%, transparent);
 }
 
 .gallery-grid {
@@ -1896,6 +1909,7 @@
   padding: 76px 0;
   color: var(--white);
   background: #671b1b;
+  background: color-mix(in srgb, #671b1b 96%, transparent);
 }
 
 .awards-layout {
@@ -1965,6 +1979,7 @@
 .contact-section {
   padding: 105px 0;
   background: #fff1d2;
+  background: color-mix(in srgb, #fff1d2 91%, transparent);
 }
 
 .contact-layout {
@@ -2317,7 +2332,7 @@
   padding: 145px 0 56px;
   overflow: hidden;
   color: var(--white);
-  background: radial-gradient(ellipse at 76% 18%, rgba(148, 99, 69, 0.56), transparent 38%), var(--navy);
+  background: radial-gradient(ellipse at 76% 18%, rgba(148, 99, 69, 0.56), transparent 38%), color-mix(in srgb, var(--navy) 96%, transparent);
 }
 
 .results-page-hero .container {

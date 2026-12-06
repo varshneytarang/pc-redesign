@@ -43,6 +43,15 @@ html {
   scroll-padding-top: 88px;
 }
 
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
 body {
   margin: 0;
   min-width: 320px;

@@ -1,0 +1,207 @@
+.background-scene {
+  --glow-blue: 0.18;
+  --glow-lime: 0.13;
+  --glow-violet: 0.1;
+  --symbol-intensity: 0.8;
+  --path-intensity: 0.7;
+  --bg-paper: #fff8e9;
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  opacity: 1;
+  pointer-events: none;
+  contain: strict;
+  transition: opacity 240ms ease;
+}
+
+.background-scene[data-active='false'] {
+  opacity: 0;
+}
+
+.bg-atmosphere,
+.bg-document,
+.bg-symbol-layer,
+.bg-success-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.bg-atmosphere {
+  z-index: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.bg-blob {
+  position: absolute;
+  top: var(--blob-y);
+  left: var(--blob-x);
+  width: var(--blob-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: var(--glow-blue);
+  background: radial-gradient(circle, color-mix(in srgb, var(--blob-color) 88%, transparent), transparent 68%);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+
+.bg-blob-2 {
+  opacity: var(--glow-lime);
+}
+
+.bg-blob-3 {
+  opacity: var(--glow-blue);
+}
+
+.bg-blob-4 {
+  opacity: var(--glow-violet);
+}
+
+.bg-document {
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.bg-symbol-layer {
+  z-index: 1;
+  overflow: visible;
+  opacity: var(--symbol-intensity);
+  will-change: transform;
+}
+
+.bg-symbol-pointer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.bg-symbol {
+  position: absolute;
+  top: var(--symbol-top);
+  left: var(--symbol-left);
+  width: var(--symbol-size);
+  height: var(--symbol-size);
+  display: grid;
+  place-items: center;
+  color: var(--symbol-color);
+  opacity: var(--symbol-opacity);
+  transform: translate(-50%, -50%) rotate(var(--symbol-rotation));
+  will-change: transform;
+}
+
+.bg-symbol > svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bg-symbol-far .bg-symbol {
+  color: #647cb4;
+}
+
+.bg-symbol-near .bg-symbol {
+  color: #97b44e;
+}
+
+.bg-success-svg {
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: var(--path-intensity);
+  pointer-events: none;
+}
+
+.bg-success-path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bg-milestone {
+  color: #d9f99d;
+  opacity: 0.24;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 300ms ease;
+}
+
+.bg-milestone-ring {
+  fill: rgba(217, 249, 157, 0.12);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.bg-milestone-dot {
+  fill: currentColor;
+}
+
+.bg-milestone-label {
+  fill: #77903f;
+  font: 600 12px/1 'Manrope', sans-serif;
+  letter-spacing: 0.04em;
+  opacity: 0.45;
+  paint-order: stroke;
+  stroke: var(--bg-paper);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+  transition: opacity 300ms ease;
+}
+
+.bg-progress-dot {
+  color: #d9f99d;
+  filter: drop-shadow(0 0 3px rgba(217, 249, 157, 0.65));
+}
+
+.bg-progress-halo {
+  fill: rgba(217, 249, 157, 0.12);
+  stroke: rgba(217, 249, 157, 0.5);
+  stroke-width: 1;
+}
+
+.bg-progress-core {
+  fill: currentColor;
+}
+
+@media (max-width: 640px) {
+  .bg-blob {
+    width: min(var(--blob-size), 46vmax);
+  }
+
+  .bg-blob-3,
+  .bg-blob-4 {
+    display: none;
+  }
+
+  .bg-symbol {
+    opacity: min(var(--symbol-opacity), var(--symbol-mobile-opacity));
+  }
+
+  .bg-symbol-mobile-hidden {
+    display: none;
+  }
+
+  .bg-milestone-label {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .background-scene {
+    transition: none;
+  }
+}

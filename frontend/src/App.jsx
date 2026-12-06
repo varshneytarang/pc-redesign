@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import {
@@ -10,9 +10,11 @@ import {
   useNavigate,
 } from 'react-router-dom'
 import OrbitGallery from './components/OrbitGallery.jsx'
+import ChatWidget from './components/ChatWidget.jsx'
 import './App.css'
 
 gsap.registerPlugin(useGSAP)
+const BackgroundScene = lazy(() => import('./components/BackgroundScene.jsx'))
 
 const courses = {
   CMA: [
@@ -204,7 +206,7 @@ function SectionHeading({ eyebrow, title, highlight, text, centered = false, lig
 
 function Hero({ introReady }) {
   return (
-    <section className={`hero-section ${introReady ? 'intro-ready' : ''}`} id="home">
+    <section className={`hero-section ${introReady ? 'intro-ready' : ''}`} id="home" data-bg="dark">
       <div className="hero-grid">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="kicker-dot" /> A learning home for future professionals</div>
@@ -271,7 +273,7 @@ function Stats() {
     { value: 15, suffix: '+', label: 'Years of guidance', note: 'Placeholder figure' },
     { value: 85, suffix: '%', label: 'Success rate', note: 'Placeholder figure' },
   ]
-  return <section className="stats-strip" ref={ref} aria-label="Institute at a glance">
+  return <section className="stats-strip" ref={ref} aria-label="Institute at a glance" data-bg="light">
     {stats.map((stat, index) => <div className="stat-item" key={stat.label}><strong>{counts[index]}<span>{stat.suffix}</span></strong><span>{stat.label}</span><small>{stat.note}</small></div>)}
   </section>
 }
@@ -291,7 +293,7 @@ function CoursesSection() {
     event.currentTarget.parentElement?.querySelectorAll('[role="tab"]')[nextIndex]?.focus()
   }
   return (
-    <section className="section courses-section" id="courses">
+    <section className="section courses-section" id="courses" data-bg="light">
       <div className="container">
         <SectionHeading eyebrow="Find your path" title="Courses built around" highlight="your next step." text="A clear path from your first class to your next exam. Choose a course to explore the levels." />
         <div className="course-switcher" role="tablist" aria-label="Choose a professional course">
@@ -336,7 +338,7 @@ function ResultsContent({ full = false }) {
     (year === 'All' || person.session.endsWith(year))), [course, level, year])
 
   return (
-    <section className={`section results-section ${full ? 'results-page-section' : ''}`} id={full ? undefined : 'results'}>
+    <section className={`section results-section ${full ? 'results-page-section' : ''}`} id={full ? undefined : 'results'} data-bg="quiet">
       <div className="container">
         <div className="results-heading-row">
           <SectionHeading eyebrow="Progress worth celebrating" title="The work shows." highlight="The results do too." text="Explore the institute’s result archive and student achievements. Historical sessions are listed as provided." />
@@ -362,7 +364,7 @@ function ResultsContent({ full = false }) {
 
 function FacultySection() {
   const [expanded, setExpanded] = useState(null)
-  return <section className="section faculty-section" id="faculty">
+  return <section className="section faculty-section" id="faculty" data-bg="light">
     <div className="container">
       <SectionHeading eyebrow="People who move you forward" title="Meet the people" highlight="in your corner." text="Experienced mentors make a big difference. Meet the faculty behind your progress." />
       <div className="faculty-grid">{faculty.map((person, index) => <article className={`faculty-card ${expanded === index ? 'faculty-expanded' : ''}`} key={`${person.subject}-${index}`} onMouseEnter={() => setExpanded(index)} onMouseLeave={() => setExpanded(null)}>
@@ -382,7 +384,7 @@ function Benefits() {
     { icon: 'check', title: 'Structured study material', text: 'Use clear course plans and resources to guide your revision.' },
     { icon: 'star', title: 'Personal mentoring', text: 'Get encouragement and guidance through every stage of your course.' },
   ]
-  return <section className="benefits-section">
+  return <section className="benefits-section" id="benefits" data-bg="dark">
     <div className="container benefits-layout"><div><SectionHeading eyebrow="The PCB difference" title="More than a class." highlight="A community." text="You bring the ambition. We bring the structure, support and people to help you keep going." /><a className="button button-primary" href="#contact">Find your next step <ArrowIcon /></a></div>
       <div className="benefit-grid">{items.map((item, index) => <article className="benefit-card" key={item.title}><span className="benefit-icon"><Icon name={item.icon} /></span><span className="benefit-number">0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </div>
@@ -393,7 +395,7 @@ function Testimonials() {
   const [index, setIndex] = useState(0)
   const startX = useRef(null)
   const change = (next) => setIndex((next + testimonials.length) % testimonials.length)
-  return <section className="section testimonial-section">
+  return <section className="section testimonial-section" id="testimonials" data-bg="light">
     <div className="container testimonial-layout">
       <div><SectionHeading eyebrow="Voices from our community" title="The journey is yours." highlight="You’re not alone." text="Every student’s path is different. Here are a few words from our PCB community." />
         <div className="carousel-controls"><button type="button" aria-label="Previous testimonial" onClick={() => change(index - 1)}><ArrowIcon /></button><div className="carousel-dots">{testimonials.map((item, dot) => <button key={item.name + dot} type="button" aria-label={`Show testimonial ${dot + 1}`} aria-current={index === dot} onClick={() => setIndex(dot)} />)}</div><button type="button" aria-label="Next testimonial" onClick={() => change(index + 1)}><ArrowIcon /></button></div>
@@ -437,7 +439,7 @@ function Gallery() {
     return () => window.removeEventListener('keydown', onKey)
   }, [lightbox])
   return <>
-    <section className="section gallery-section" id="life">
+    <section className="section gallery-section" id="life" data-bg="quiet">
       <div className="container">
         <SectionHeading eyebrow="Life at Professional Career & Computers" title="Big goals. Good people." highlight="Real moments." text="A glimpse of the learning, friendships and milestones that make up life at PCB." />
         <div className="gallery-grid">{galleryItems.map((item, index) => <button type="button" className={`gallery-tile ${item.tone} gallery-shape-${item.shape}`} key={item.title} onClick={(event) => { triggerRef.current = event.currentTarget; setLightbox(index) }} aria-label={`View ${item.title}`}>
@@ -457,7 +459,7 @@ function Gallery() {
 
 function Awards() {
   const awards = ['Academic excellence', 'Student achievement', 'Learning community']
-  return <section className="awards-section" id="awards"><div className="container awards-layout"><div><span className="eyebrow">Milestones & recognition</span><h2>Every milestone<br />deserves its moment.</h2><p>Awards and recognition details will be added after verification.</p></div><div className="award-list">{awards.map((award, index) => <div className="award-row" key={award}><span className="award-star"><Icon name="star" /></span><strong>{award}</strong><span>Placeholder award {index + 1}</span></div>)}</div></div></section>
+  return <section className="awards-section" id="awards" data-bg="dark"><div className="container awards-layout"><div><span className="eyebrow">Milestones & recognition</span><h2>Every milestone<br />deserves its moment.</h2><p>Awards and recognition details will be added after verification.</p></div><div className="award-list">{awards.map((award, index) => <div className="award-row" key={award}><span className="award-star"><Icon name="star" /></span><strong>{award}</strong><span>Placeholder award {index + 1}</span></div>)}</div></div></section>
 }
 
 function Contact() {
@@ -479,12 +481,12 @@ function Contact() {
     setErrors(next)
     if (Object.keys(next).length === 0) setSubmitted(true)
   }
-  return <section className="contact-section" id="contact"><div className="container contact-layout">
+  return <section className="contact-section" id="contact" data-bg="quiet"><div className="container contact-layout">
     <div className="contact-copy"><span className="eyebrow">Your next step starts here</span><h2>Let’s talk about<br />your <span>future.</span></h2><p>Have questions about a course or batch? Leave us a message and the PCB team will be in touch.</p>
       <div className="contact-details"><a href="tel:+910000000000"><span><Icon name="phone" /></span><div><small>CALL US</small><strong>+91 00000 00000</strong><em>Phone placeholder</em></div></a><a href="mailto:hello@pcbhilai.com"><span><Icon name="mail" /></span><div><small>EMAIL US</small><strong>hello@pcbhilai.com</strong><em>Email placeholder</em></div></a><div><span><Icon name="pin" /></span><div><small>VISIT US</small><strong>Bhilai, Chhattisgarh</strong><em>Full address placeholder</em></div></div></div>
       <div className="map-placeholder"><span className="map-grid" /><span className="map-pin"><Icon name="pin" /></span><span className="map-label">PCB Bhilai · Map placeholder</span></div>
     </div>
-    <form className="contact-form" onSubmit={submit} noValidate>
+    <form className="contact-form" onSubmit={submit} noValidate data-bg="quiet">
       <span className="eyebrow">ENQUIRE WITH US</span><h3>Book your free demo.</h3><p>Share a few details and we’ll help you find the right next step.</p>
       {submitted && <div className="form-success" role="status">Thanks, {values.name.trim()}! Your enquiry is ready. Connect with PCB to confirm your demo booking.</div>}
       <label htmlFor="contact-name">Your name</label><input id="contact-name" name="name" value={values.name} onChange={update} placeholder="e.g. Ananya Sharma" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />{errors.name && <span className="field-error" id="name-error">{errors.name}</span>}
@@ -616,7 +618,7 @@ function HomePage({ introReady }) {
 }
 
 function ResultsPage() {
-  return <main className="results-page"><div className="results-page-hero"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PCB results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-primary" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
+  return <main className="results-page">  <div className="results-page-hero" data-bg="dark"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PCB results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-primary" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
 }
 
 function AppFrame() {
@@ -633,6 +635,7 @@ function AppFrame() {
   const finishIntro = useCallback(() => setIntroDismissed(true), [])
 
   return <>
+    {!introVisible && <Suspense fallback={null}><BackgroundScene /></Suspense>}
     <div className="site-content" inert={introVisible} aria-hidden={introVisible}>
       <ScrollToTop />
       <Header />
@@ -643,6 +646,7 @@ function AppFrame() {
       </Routes>
       <Footer />
       <StickyMobileActions />
+      <ChatWidget />
     </div>
     {introVisible && location.pathname === '/' && <IntroOverlay onComplete={finishIntro} />}
   </>
