@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from langchain_core.messages import AIMessage, AIMessageChunk
 
@@ -23,7 +24,18 @@ from app import create_app  # noqa: E402
 from chatbot.chain import ConversationStore  # noqa: E402
 from chatbot.prompts import build_system_prompt  # noqa: E402
 from chatbot.tools import InquiryDatabase  # noqa: E402
-from config import Settings  # noqa: E402
+from config import Settings, load_settings  # noqa: E402
+
+
+class SettingsTests(unittest.TestCase):
+    def test_vercel_uses_temporary_database_path_by_default(self):
+        with patch.dict(os.environ, {"VERCEL": "1", "DATABASE_PATH": ""}):
+            self.assertEqual(load_settings().database_path, Path("/tmp/pcb-inquiries.db"))
+
+    def test_database_path_can_be_overridden(self):
+        database_path = Path(tempfile.gettempdir()) / "custom-inquiries.db"
+        with patch.dict(os.environ, {"DATABASE_PATH": str(database_path)}):
+            self.assertEqual(load_settings().database_path, database_path)
 
 
 class FakeModel:

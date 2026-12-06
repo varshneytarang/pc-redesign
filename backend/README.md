@@ -136,3 +136,15 @@ python -m unittest discover -s tests
 - Send more than the configured rate limit and verify a JSON 429 response.
 - Check streaming and `POST /api/chat?stream=false`, session reset, connection failure and retry behavior.
 - Test the widget on a narrow phone viewport, keyboard navigation, Escape, reduced motion and a page refresh.
+
+## Vercel demo deployment
+
+Deploy this repository as two Vercel projects:
+
+1. Create the API project with **Root Directory** `backend`. Vercel detects the Flask `app` in `app.py`.
+2. Before deploying, add the API's model provider and model settings, its provider API key, and fresh `SECRET_KEY` and `ADMIN_TOKEN` values in the Vercel project's Environment Variables. Use a hosted model provider; a local Ollama URL is not reachable from Vercel.
+3. Create the frontend project with **Root Directory** `frontend`. Vercel detects Vite; the included `vercel.json` supports React Router deep links such as `/results`.
+4. Set the frontend's `VITE_API_URL` to the deployed API origin (for example, `https://your-api.vercel.app`) and redeploy.
+5. Set the API's `ALLOWED_ORIGINS` to the exact frontend origin (for example, `https://your-site.vercel.app`) and redeploy the API. Check `https://your-api.vercel.app/api/health`.
+
+On Vercel, the API defaults its SQLite file to `/tmp/pcb-inquiries.db` so the function can write it. This is demo-only storage: function instances do not share `/tmp`, and data can disappear when an instance stops. Do not rely on it for real enquiries; use a hosted persistent database before production.

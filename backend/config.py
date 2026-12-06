@@ -91,6 +91,13 @@ def load_settings() -> Settings:
         for limit in os.getenv("RATE_LIMIT", "20 per minute;200 per day").split(";")
         if limit.strip()
     )
+    database_path = os.getenv("DATABASE_PATH", "").strip()
+    if not database_path:
+        database_path = (
+            "/tmp/pcb-inquiries.db"
+            if os.getenv("VERCEL") == "1"
+            else str(BACKEND_DIR / "data" / "inquiries.db")
+        )
 
     return Settings(
         provider=provider,
@@ -105,7 +112,7 @@ def load_settings() -> Settings:
         rate_limit_storage_uri=os.getenv("RATE_LIMIT_STORAGE_URI", "memory://").strip(),
         institute_phone=os.getenv("INSTITUTE_PHONE", "").strip(),
         knowledge_path=BACKEND_DIR / "data" / "knowledge.md",
-        database_path=BACKEND_DIR / "data" / "inquiries.db",
+        database_path=Path(database_path),
         request_timeout=_read_float("LLM_TIMEOUT_SECONDS", 25, 1, 120),
         max_session_messages=_read_int("MAX_MESSAGES_PER_SESSION", 80, 5, 500),
     )
