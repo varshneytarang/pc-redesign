@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
 import {
   BrowserRouter,
   Link,
@@ -7,7 +9,10 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router-dom'
+import OrbitGallery from './components/OrbitGallery.jsx'
 import './App.css'
+
+gsap.registerPlugin(useGSAP)
 
 const courses = {
   CMA: [
@@ -44,9 +49,9 @@ const archive = [
 })
 
 const topperHighlights = [
-  { course: 'CMA', level: 'Foundation', session: 'Dec 2023', name: 'Student name placeholder', result: 'AIR 12*', note: 'Rank placeholder' },
-  { course: 'CMA', level: 'Inter', session: 'Dec 2017', name: 'Student name placeholder', result: 'All India Rank*', note: 'Rank placeholder' },
-  { course: 'CA', level: 'IPCC', session: 'Nov 2017', name: 'Student name placeholder', result: 'Top scorer*', note: 'Marks placeholder' },
+  { course: 'CMA', level: 'Foundation', session: 'Dec 2023', name: 'Student name placeholder', rank: 'AIR 12*', result: 'AIR 12*', note: 'Rank placeholder', image: '', accentColor: '#a93220', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
+  { course: 'CMA', level: 'Inter', session: 'Dec 2017', name: 'Student name placeholder', rank: 'All India Rank*', result: 'All India Rank*', note: 'Rank placeholder', image: '', accentColor: '#c2410c', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
+  { course: 'CA', level: 'IPCC', session: 'Nov 2017', name: 'Student name placeholder', rank: 'Top scorer*', result: 'Top scorer*', note: 'Marks placeholder', image: '', accentColor: '#8f2823', details: 'Achievement details and verified marks are placeholders. Replace them with confirmed student results before publishing.' },
 ]
 
 const faculty = [
@@ -62,11 +67,11 @@ const testimonials = [
 ]
 
 const galleryItems = [
-  { title: 'Classroom moments', tone: 'gallery-blue', shape: 'class' },
-  { title: 'Celebrating achievements', tone: 'gallery-lime', shape: 'award' },
-  { title: 'Learning together', tone: 'gallery-sky', shape: 'group' },
+  { title: 'Classroom moments', tone: 'gallery-caramel', shape: 'class' },
+  { title: 'Celebrating achievements', tone: 'gallery-gold', shape: 'award' },
+  { title: 'Learning together', tone: 'gallery-sand', shape: 'group' },
   { title: 'A day at PCB', tone: 'gallery-peach', shape: 'life' },
-  { title: 'Our achievers', tone: 'gallery-violet', shape: 'topper' },
+  { title: 'Our achievers', tone: 'gallery-rose', shape: 'topper' },
 ]
 
 function ArrowIcon({ diagonal = false }) {
@@ -180,7 +185,7 @@ function Header() {
               ? <Link key={link.id} to={link.route} className={location.pathname === link.route ? 'active' : ''} onClick={() => setMenuOpen(false)}>{link.label}</Link>
               : <a key={link.id} href={`/#${link.id}`} className={active === link.id && location.pathname === '/' ? 'active' : ''} onClick={goTo(link.id)}>{link.label}</a>)}
           </div>
-          <a className="button button-lime nav-cta" href="/#contact" onClick={goTo('contact')}>Book a free demo <ArrowIcon /></a>
+          <a className="button button-primary nav-cta" href="/#contact" onClick={goTo('contact')}>Book a free demo <ArrowIcon /></a>
         </nav>
       </div>
     </header>
@@ -197,16 +202,16 @@ function SectionHeading({ eyebrow, title, highlight, text, centered = false, lig
   )
 }
 
-function Hero() {
+function Hero({ introReady }) {
   return (
-    <section className="hero-section" id="home">
+    <section className={`hero-section ${introReady ? 'intro-ready' : ''}`} id="home">
       <div className="hero-grid">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="kicker-dot" /> A learning home for future professionals</div>
           <h1 className="hero-title"><span>Your CA, CMA</span><span>&amp; CS journey</span><span className="accent-line">starts in Bhilai.</span></h1>
           <p className="hero-description">Expert faculty, structured batches and the right support to help you move forward with confidence.</p>
           <div className="hero-actions">
-            <a className="button button-lime" href="#contact">Book a free demo class <ArrowIcon /></a>
+            <a className="button button-primary" href="#contact">Book a free demo class <ArrowIcon /></a>
             <Link className="button button-outline" to="/results">See our results <ArrowIcon /></Link>
           </div>
           <div className="hero-community">
@@ -316,13 +321,6 @@ function ResultFilters({ course, setCourse, level, setLevel, year, setYear, comp
   </div>
 }
 
-function TopperCard({ person }) {
-  return <article className="topper-card">
-    <div className="topper-photo" role="img" aria-label="Placeholder for topper photograph"><span>PHOTO<br />PLACEHOLDER</span><div className="topper-photo-seal"><Icon name="star" /></div></div>
-    <div className="topper-info"><div className="topper-tags"><span className="badge">{person.course}</span><span>{person.session}</span></div><h3>{person.name}</h3><div className="topper-result">{person.result}</div><p>{person.note} · Replace with verified result</p></div>
-  </article>
-}
-
 function ResultsContent({ full = false }) {
   const [course, setCourse] = useState('All')
   const [level, setLevel] = useState('All')
@@ -332,10 +330,10 @@ function ResultsContent({ full = false }) {
     (course === 'All' || item.course === course) &&
     (level === 'All' || item.level === level) &&
     (year === 'All' || item.session.endsWith(year))), [course, level, year])
-  const filteredToppers = topperHighlights.filter((person) =>
+  const filteredToppers = useMemo(() => topperHighlights.filter((person) =>
     (course === 'All' || person.course === course) &&
     (level === 'All' || person.level === level) &&
-    (year === 'All' || person.session.endsWith(year)))
+    (year === 'All' || person.session.endsWith(year))), [course, level, year])
 
   return (
     <section className={`section results-section ${full ? 'results-page-section' : ''}`} id={full ? undefined : 'results'}>
@@ -345,9 +343,8 @@ function ResultsContent({ full = false }) {
           {!full && <Link className="button button-dark" to="/results">Explore all results <ArrowIcon /></Link>}
         </div>
         <ResultFilters {...{ course, setCourse, level, setLevel, year, setYear }} />
-        <div className="topper-list" aria-live="polite">
-          {filteredToppers.length ? filteredToppers.map((person, index) => <div key={`${person.course}-${person.level}-${person.session}`} className="result-reveal" style={{ '--reveal-order': index }}><TopperCard person={person} /></div>) : <div className="empty-state">No featured topper cards match these filters. Try another course, level or year.</div>}
-        </div>
+        <div className="topper-section-label"><span className="eyebrow">OUR TOPPERS</span><p>Meet the students behind the milestones.</p></div>
+        <OrbitGallery items={filteredToppers} />
         <div className="archive-heading"><div><span className="eyebrow">PAST EXAM SESSIONS</span><h3>Results archive</h3></div><span>{filteredArchive.length} {filteredArchive.length === 1 ? 'session' : 'sessions'}</span></div>
         <div className="archive-list">
           {filteredArchive.length ? filteredArchive.map((item) => {
@@ -386,7 +383,7 @@ function Benefits() {
     { icon: 'star', title: 'Personal mentoring', text: 'Get encouragement and guidance through every stage of your course.' },
   ]
   return <section className="benefits-section">
-    <div className="container benefits-layout"><div><SectionHeading eyebrow="The PCB difference" title="More than a class." highlight="A community." text="You bring the ambition. We bring the structure, support and people to help you keep going." /><a className="button button-lime" href="#contact">Find your next step <ArrowIcon /></a></div>
+    <div className="container benefits-layout"><div><SectionHeading eyebrow="The PCB difference" title="More than a class." highlight="A community." text="You bring the ambition. We bring the structure, support and people to help you keep going." /><a className="button button-primary" href="#contact">Find your next step <ArrowIcon /></a></div>
       <div className="benefit-grid">{items.map((item, index) => <article className="benefit-card" key={item.title}><span className="benefit-icon"><Icon name={item.icon} /></span><span className="benefit-number">0{index + 1}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
     </div>
   </section>
@@ -494,7 +491,7 @@ function Contact() {
       <label htmlFor="contact-phone">Phone number</label><input id="contact-phone" name="phone" type="tel" inputMode="numeric" value={values.phone} onChange={update} placeholder="10-digit mobile number" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} />{errors.phone && <span className="field-error" id="phone-error">{errors.phone}</span>}
       <label htmlFor="contact-course">Course interested in</label><select id="contact-course" name="course" value={values.course} onChange={update} aria-invalid={Boolean(errors.course)} aria-describedby={errors.course ? 'course-error' : undefined}><option value="">Select a course</option><option>CMA</option><option>CA</option><option>CS</option><option>Not sure yet</option></select>{errors.course && <span className="field-error" id="course-error">{errors.course}</span>}
       <label htmlFor="contact-message">Your message</label><textarea id="contact-message" name="message" rows="3" value={values.message} onChange={update} placeholder="Tell us what you’d like to know..." aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} />{errors.message && <span className="field-error" id="message-error">{errors.message}</span>}
-      <button className="button button-lime form-submit" type="submit">Request a call back <ArrowIcon /></button><small className="privacy-note">Your details are only for responding to your enquiry.</small>
+      <button className="button button-primary form-submit" type="submit">Request a call back <ArrowIcon /></button><small className="privacy-note">Your details are only for responding to your enquiry.</small>
     </form>
   </div></section>
 }
@@ -513,21 +510,147 @@ function StickyMobileActions() {
   return <div className="mobile-action-bar"><a href="tel:+910000000000"><Icon name="phone" /> Call</a><a href="/#contact"><Icon name="chat" /> Enquire now <ArrowIcon /></a></div>
 }
 
-function HomePage() {
-  return <><main><Hero /><Stats /><CoursesSection /><ResultsContent /><FacultySection /><Benefits /><Testimonials /><Gallery /><Awards /><Contact /></main></>
+function IntroOverlay({ onComplete }) {
+  const overlayRef = useRef(null)
+  const bookRef = useRef(null)
+  const coverRef = useRef(null)
+  const pagesRef = useRef([])
+  const skipButtonRef = useRef(null)
+  const timelineRef = useRef(null)
+  const completedRef = useRef(false)
+
+  const finish = useCallback(() => {
+    if (completedRef.current) return
+    completedRef.current = true
+    timelineRef.current?.kill()
+    onComplete()
+  }, [onComplete])
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    const previousDocumentOverflow = document.documentElement.style.overflow
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    skipButtonRef.current?.focus()
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') finish()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.documentElement.style.overflow = previousDocumentOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [finish])
+
+  useGSAP(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timeline = gsap.timeline({
+      onComplete: finish,
+      defaults: { overwrite: 'auto' },
+    })
+    timelineRef.current = timeline
+
+    if (reducedMotion) {
+      timeline.fromTo(bookRef.current, { opacity: 0 }, { opacity: 1, duration: 0.18, ease: 'power1.out' })
+      timeline.to(overlayRef.current, { opacity: 0, duration: 0.24, ease: 'power1.out' }, 0.12)
+      return () => timeline.kill()
+    }
+
+    gsap.set(bookRef.current, { opacity: 0, scale: 0.82 })
+    gsap.set([coverRef.current, ...pagesRef.current], { rotateY: 0 })
+    timeline.to(bookRef.current, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out' }, 0)
+    timeline.to(coverRef.current, { rotateY: -165, duration: 0.8, ease: 'power2.inOut' }, 0.8)
+    timeline.to(pagesRef.current, { rotateY: -165, duration: 0.7, stagger: 0.2, ease: 'power2.inOut' }, 1.2)
+    timeline.to(bookRef.current, { scale: 7.2, duration: 0.8, ease: 'power2.in' }, 1.7)
+    timeline.to(overlayRef.current, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 1.7)
+    return () => timeline.kill()
+  }, { scope: overlayRef, dependencies: [finish], revertOnUpdate: true })
+
+  return (
+    <div
+      className="intro-overlay"
+      ref={overlayRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Professional Career and Computers welcome"
+      onClick={finish}
+    >
+      <button className="intro-skip" type="button" ref={skipButtonRef} onClick={finish}>Skip intro <span aria-hidden="true">↗</span></button>
+      <div className="intro-center" aria-hidden="true">
+        <div className="intro-book-scene">
+          <div className="intro-book-shadow" />
+          <div className="intro-book" ref={bookRef}>
+            <div className="book-back-cover" />
+            <div className="book-page-block" />
+            {['one', 'two'].map((page, index) => (
+              <div
+                className={`book-page book-page-${page}`}
+                key={page}
+                ref={(element) => { pagesRef.current[index] = element }}
+              >
+                <div className="page-face page-face-front"><span className="page-rule" /><span className="page-rule page-rule-short" /><span className="page-corner" /></div>
+                <div className="page-face page-face-back"><span className="page-rule" /><span className="page-rule page-rule-short" /><span className="page-corner" /></div>
+              </div>
+            ))}
+            <div className="book-front-cover" ref={coverRef}>
+              <div className="cover-face cover-face-front">
+                <span className="cover-mark">PC<span>B</span></span>
+                <span className="cover-title">Professional<br />Career &amp; Computers</span>
+                <span className="cover-location">B H I L A I</span>
+                <span className="cover-light" />
+              </div>
+              <div className="cover-face cover-face-back"><span>LEARN · GROW · ACHIEVE</span></div>
+            </div>
+            <div className="book-spine"><span>PCB · BHILAI</span></div>
+          </div>
+        </div>
+      </div>
+      <p className="intro-caption">Your next chapter starts here.</p>
+    </div>
+  )
+}
+
+function HomePage({ introReady }) {
+  return <main><Hero introReady={introReady} /><Stats /><CoursesSection /><ResultsContent /><FacultySection /><Benefits /><Testimonials /><Gallery /><Awards /><Contact /></main>
 }
 
 function ResultsPage() {
-  return <main className="results-page"><div className="results-page-hero"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PCB results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-lime" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
+  return <main className="results-page"><div className="results-page-hero"><div className="container"><span className="eyebrow">A record of effort & achievement</span><h1>PCB results.<br /><span>Every step counts.</span></h1><p>Explore achievements and past exam sessions across CMA, CA and CS. All topper details marked as placeholders require verification.</p><Link className="button button-primary" to="/#contact">Talk to our team <ArrowIcon /></Link><span className="results-orbit orbit-one" /><span className="results-orbit orbit-two" /></div></div><ResultsContent full /></main>
+}
+
+function AppFrame() {
+  const location = useLocation()
+  const [introDismissed, setIntroDismissed] = useState(false)
+  const introVisible = location.pathname === '/' &&
+    !introDismissed &&
+    sessionStorage.getItem('pcb-intro-played') !== 'true'
+
+  useEffect(() => {
+    if (introVisible) sessionStorage.setItem('pcb-intro-played', 'true')
+  }, [introVisible])
+
+  const finishIntro = useCallback(() => setIntroDismissed(true), [])
+
+  return <>
+    <div className="site-content" inert={introVisible} aria-hidden={introVisible}>
+      <ScrollToTop />
+      <Header />
+      <Routes>
+        <Route path="/" element={<HomePage introReady={!introVisible} />} />
+        <Route path="/results" element={<ResultsPage />} />
+        <Route path="*" element={<HomePage introReady={!introVisible} />} />
+      </Routes>
+      <Footer />
+      <StickyMobileActions />
+    </div>
+    {introVisible && location.pathname === '/' && <IntroOverlay onComplete={finishIntro} />}
+  </>
 }
 
 function AppLayout() {
   return <BrowserRouter>
-    <ScrollToTop />
-    <Header />
-    <Routes><Route path="/" element={<HomePage />} /><Route path="/results" element={<ResultsPage />} /><Route path="*" element={<HomePage />} /></Routes>
-    <Footer />
-    <StickyMobileActions />
+    <AppFrame />
   </BrowserRouter>
 }
 
