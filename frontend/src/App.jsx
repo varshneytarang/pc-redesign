@@ -396,15 +396,25 @@ function Benefits() {
 
 function Testimonials() {
   const [index, setIndex] = useState(0)
+  const [isHovered, setIsHovered] = useState(false)
+  const [isFocused, setIsFocused] = useState(false)
   const startX = useRef(null)
   const change = (next) => setIndex((next + testimonials.length) % testimonials.length)
+  useEffect(() => {
+    if (isHovered || isFocused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % testimonials.length)
+    }, 1500)
+    return () => window.clearInterval(timer)
+  }, [isHovered, isFocused])
+
   return <section className="section testimonial-section" id="testimonials" data-bg="light">
-    <div className="container testimonial-layout">
+    <div className="container testimonial-layout" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} onPointerDown={() => setIsFocused(false)} onFocus={(event) => setIsFocused(event.target.matches(':focus-visible'))} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) }}>
       <div><SectionHeading eyebrow="Voices from our community" title="The journey is yours." highlight="You’re not alone." text="Every student’s path is different. Here are a few words from our learning community." />
         <div className="carousel-controls"><button type="button" aria-label="Previous testimonial" onClick={() => change(index - 1)}><ArrowIcon /></button><div className="carousel-dots">{testimonials.map((item, dot) => <button key={item.name + dot} type="button" aria-label={`Show testimonial ${dot + 1}`} aria-current={index === dot} onClick={() => setIndex(dot)} />)}</div><button type="button" aria-label="Next testimonial" onClick={() => change(index + 1)}><ArrowIcon /></button></div>
       </div>
       <div className="testimonial-card" role="group" aria-roledescription="slide" aria-label={`Testimonial ${index + 1} of ${testimonials.length}`} tabIndex="0" onKeyDown={(event) => { if (event.key === 'ArrowRight') change(index + 1); if (event.key === 'ArrowLeft') change(index - 1) }} onTouchStart={(event) => { startX.current = event.touches[0].clientX }} onTouchEnd={(event) => { if (startX.current !== null && Math.abs(event.changedTouches[0].clientX - startX.current) > 40) change(index + (event.changedTouches[0].clientX < startX.current ? 1 : -1)); startX.current = null }}>
-        <span className="quote-mark">“</span><p className="quote-text">{testimonials[index].quote}</p><div className="quote-person"><span className="quote-avatar"><img src={testimonials[index].image} alt="" width="160" height="160" loading="lazy" decoding="async" /></span><span><strong>{testimonials[index].name}</strong><small>{testimonials[index].detail} · illustrative stock photo</small></span><span className="quote-stars" aria-label="5 out of 5 stars">★★★★★</span></div><span className="quote-index">0{index + 1}<i> / 0{testimonials.length}</i></span>
+        <div className="testimonial-copy" key={index}><span className="quote-mark">“</span><p className="quote-text">{testimonials[index].quote}</p><div className="quote-person"><span className="quote-avatar"><img src={testimonials[index].image} alt="" width="160" height="160" loading="lazy" decoding="async" /></span><span><strong>{testimonials[index].name}</strong><small>{testimonials[index].detail} · illustrative stock photo</small></span><span className="quote-stars" aria-label="5 out of 5 stars">★★★★★</span></div></div><span className="quote-index">0{index + 1}<i> / 0{testimonials.length}</i></span>
       </div>
     </div>
   </section>

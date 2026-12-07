@@ -1553,6 +1553,15 @@
   background: var(--navy);
 }
 
+.carousel-controls > button > svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .carousel-controls > button:first-child svg {
   transform: rotate(180deg);
 }
@@ -1588,6 +1597,22 @@
   background: var(--white);
   box-shadow: 0 16px 50px rgba(70, 36, 16, 0.045);
   touch-action: pan-y;
+}
+
+.testimonial-copy {
+  animation: testimonial-arrive 380ms ease-out both;
+}
+
+@keyframes testimonial-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .quote-mark {
